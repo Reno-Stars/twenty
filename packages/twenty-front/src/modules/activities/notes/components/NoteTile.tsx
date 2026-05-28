@@ -1,5 +1,6 @@
 import { styled } from '@linaria/react';
 import { t } from '@lingui/core/macro';
+import { format } from 'date-fns';
 
 import { ActivityTargetsInlineCell } from '@/activities/inline-cell/components/ActivityTargetsInlineCell';
 import { useActivityTargetsComponentInstanceId } from '@/activities/inline-cell/hooks/useActivityTargetsComponentInstanceId';
@@ -40,6 +41,11 @@ const StyledCardDetailsContainer = styled.div`
 const StyledNoteTitle = styled.div`
   color: ${themeCssVariables.font.color.primary};
   font-weight: ${themeCssVariables.font.weight.medium};
+`;
+
+const StyledNoteDate = styled.div`
+  color: ${themeCssVariables.font.color.tertiary};
+  font-size: ${themeCssVariables.font.size.sm};
 `;
 
 const StyledCardContent = styled.div`
@@ -92,6 +98,11 @@ export const NoteTile = ({
         }
       >
         <StyledNoteTitle>{note.title ?? t`Task Title`}</StyledNoteTitle>
+        {note.createdAt && (
+          <StyledNoteDate>
+            {format(new Date(note.createdAt), 'yyyy-MM-dd')}
+          </StyledNoteDate>
+        )}
         <StyledCardContent>{body}</StyledCardContent>
       </StyledCardDetailsContainer>
       <StyledFooter>

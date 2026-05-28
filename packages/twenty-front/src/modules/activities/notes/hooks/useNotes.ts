@@ -35,6 +35,16 @@ export const useNotes = (targetableObject: ActivityTargetableObject) => {
     limit: 10,
   });
 
+  const sortedNotes = useMemo(
+    () =>
+      [...(activities as Note[])].sort((a, b) => {
+        const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return bTime - aTime;
+      }),
+    [activities],
+  );
+
   const [currentNotesQueryVariables, setCurrentNotesQueryVariables] =
     useAtomState(currentNotesQueryVariablesState);
 
@@ -50,7 +60,7 @@ export const useNotes = (targetableObject: ActivityTargetableObject) => {
   ]);
 
   return {
-    notes: activities as Note[],
+    notes: sortedNotes,
     loading,
     totalCountNotes: totalCountActivities,
     fetchMoreNotes: fetchMoreActivities,
