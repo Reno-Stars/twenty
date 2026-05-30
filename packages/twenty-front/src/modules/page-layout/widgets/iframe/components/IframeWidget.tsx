@@ -1,7 +1,10 @@
+import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { PageLayoutWidgetNoDataDisplay } from '@/page-layout/widgets/components/PageLayoutWidgetNoDataDisplay';
 import { WidgetSkeletonLoader } from '@/page-layout/widgets/components/WidgetSkeletonLoader';
+import { useLayoutRenderingContext } from '@/ui/layout/contexts/LayoutRenderingContext';
+import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { styled } from '@linaria/react';
 import { useState } from 'react';
 import { getSafeUrl, isDefined } from 'twenty-shared/utils';
@@ -64,8 +67,25 @@ export const IframeWidget = ({ widget }: IframeWidgetProps) => {
     throw new Error(`Invalid configuration for widget ${widget.id}`);
   }
 
-  const url = configuration.url;
+  const rawUrl = configuration.url;
   const title = widget.title;
+
+  // Reno Stars: support record-bound iframe URLs via {{fieldName}} placeholders
+  // so an iframe widget on a record page can embed a per-record URL (e.g. the
+  // invoice editor at {{editorUrl}}). On dashboards there is no target record,
+  // so placeholders resolve to '' and the widget shows its no-data state.
+  const { targetRecordIdentifier } = useLayoutRenderingContext();
+  const record = useAtomFamilyStateValue(
+    recordStoreFamilyState,
+    targetRecordIdentifier?.id ?? '',
+  );
+  const url =
+    isDefined(rawUrl) && rawUrl.includes('{{')
+      ? rawUrl.replace(/\{\{\s*(\w+)\s*\}\}/g, (_match, key: string) => {
+          const value = (record as Record<string, unknown> | null)?.[key];
+          return typeof value === 'string' ? value : '';
+        })
+      : rawUrl;
 
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
