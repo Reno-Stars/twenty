@@ -10,6 +10,18 @@ const StyledTr = styled.div<{
   display: flex;
   flex-direction: row;
 
+  /* Reno Stars patch: row tint driven by the followUpStatus SELECT field.
+     The --row-tint variable is set inline by RecordTableTr; cells paint their
+     own opaque background, so the override must target the cells. */
+  &[data-row-tint='true'] {
+    div.table-cell,
+    div.table-cell-0-0 {
+      &:not(:first-of-type) {
+        background-color: var(--row-tint);
+      }
+    }
+  }
+
   &[data-focused='true'],
   &[data-active='true'] {
     div.table-cell,
